@@ -1,7 +1,9 @@
 import pytest
+from pages.home_page import HomePage
 
 
 @pytest.mark.smoke
 def test_smoke(page):
-    page.goto("https://example.com")
-    assert page.title() == "Example Domain"
+    home = HomePage(page)
+    home.open()
+    assert home.get_title() == "Example Domain"
