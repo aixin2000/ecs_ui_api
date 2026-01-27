@@ -1,9 +1,12 @@
 # Playwright Pytest Automation Framework
 
+![Python](https://img.shields.io/badge/Python-3.8%2B-blue?style=for-the-badge&logo=python)
+![Playwright](https://img.shields.io/badge/Playwright-1.40%2B-green?style=for-the-badge&logo=playwright)
+![Pytest](https://img.shields.io/badge/Pytest-7.x-orange?style=for-the-badge&logo=pytest)
+![Allure](https://img.shields.io/badge/Allure-Reports-yellow?style=for-the-badge)
+
 This repository contains a **production-ready hybrid automation framework** built using **Python, Playwright, and Pytest**.  
 It demonstrates how to design and scale a **real-world UI + API test framework** with clean architecture, CI integration, parallel execution, and professional reporting.
-
-This is **not a demo or course project**—it reflects patterns used in modern QA and SDET teams.
 
 ---
 
