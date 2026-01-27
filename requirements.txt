@@ -3,4 +3,5 @@ playwright
 pytest-playwright
 requests
 pytest-xdist
+allure-pytest
 
