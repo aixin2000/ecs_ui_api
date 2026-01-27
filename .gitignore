@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+*.egg
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv/
+
+# Pytest
+.pytest_cache/
+.tox/
+htmlcov/
+.coverage
+coverage.xml
+
+# Playwright
+playwright-report/
+test-results/
+trace.zip
+videos/
+downloads/
+
+# Allure
+allure-results/
+allure-report/
+
+# Screenshots
+screenshots/
+*.png
+
+# Logs
+*.log
+logs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+
+# OS
+Thumbs.db
