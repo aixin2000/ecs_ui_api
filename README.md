@@ -1,178 +1,127 @@
-# Playwright Pytest Automation Framework
+# ECS 费控管理平台 — UI + API 自动化测试框架
 
-![Python](https://img.shields.io/badge/Python-3.8%2B-blue?style=for-the-badge&logo=python)
-![Playwright](https://img.shields.io/badge/Playwright-1.40%2B-green?style=for-the-badge&logo=playwright)
-![Pytest](https://img.shields.io/badge/Pytest-7.x-orange?style=for-the-badge&logo=pytest)
-![Allure](https://img.shields.io/badge/Allure-Reports-yellow?style=for-the-badge)
-
-This repository contains a **production-ready hybrid automation framework** built using **Python, Playwright, and Pytest**.  
-It demonstrates how to design and scale a **real-world UI + API test framework** with clean architecture, CI integration, parallel execution, and professional reporting.
+基于 **Python + Playwright + Pytest + Allure** 的全栈自动化测试框架，覆盖费控管理平台 (UAT) 的 Web UI 和 API 测试。
 
 ---
 
-## 🚀 Technology Stack
-- Python
-- Playwright (UI automation)
-- Pytest
-- Requests (API automation)
-- Pytest Fixtures
-- Pytest-xdist (parallel execution)
-- Allure Reporting
-- GitHub Actions (CI)
-- Page Object Model (POM)
+## 技术栈
+
+| 层 | 技术 |
+|----|------|
+| UI 自动化 | Playwright (POM 模式) |
+| API 自动化 | Requests + Session 复用 |
+| 测试框架 | Pytest + xdist 并行 |
+| 报告 | Allure Report |
+| 数据驱动 | YAML / JSON / CSV |
+| 日志 | Python logging（双输出） |
+| 重试 | @retry 装饰器 |
 
 ---
 
-## 🧱 Key Design Principles
-- Clear separation of concerns between UI, API, and test logic
-- Page Object Model (POM) for maintainable UI automation
-- Reusable API client abstraction for scalable API testing
-- API → UI integration pattern for end-to-end validation
-- Centralized browser and test lifecycle management
-- Environment-based configuration (no hard-coded values)
-- Automatic screenshot capture on test failure
-- Parallel execution for faster feedback
-- CI-ready design with GitHub Actions
+## 项目结构
 
----
-
-## 📁 Project Structure
 ```
-Playwright-pytest-framework/
+ui-api-model/
+├── pages/                  # Page Object Model
+│   ├── base_page.py        # 基类（20+ 方法）
+│   ├── home_page.py        # 首页
+│   └── sidebar_page.py     # 侧边栏导航
+├── api/                    # API 客户端
+│   ├── base_api.py         # 基类（完整 HTTP + 认证 + 重试）
+│   └── ecs_client.py       # ECS 费控系统 API 封装
+├── config/
+│   └── config.py           # 多环境配置（UAT/QA）
+├── utils/                  # 工具模块
+│   ├── logger.py           # 日志系统
+│   ├── retry.py            # 重试装饰器
+│   ├── data_loader.py      # 数据加载器
+│   └── assertions.py       # 自定义断言
+├── data/                   # 测试数据
+│   ├── urls.yaml           # 路由配置
+│   ├── test_users.yaml     # 测试账号
+│   ├── expense_templates.yaml
+│   └── expected_values.yaml
 ├── tests/
-│   ├── ui/                     # UI test cases
-│   └── api/                    # API test cases
-├── pages/                      # Page Object classes
-├── api/                        # API framework layer (clients)
-├── config/                     # Environment configuration
-├── screenshots/                # Screenshots captured on failures
-├── allure-results/             # Allure raw test results
-├── .github/workflows/          # GitHub Actions CI
-├── conftest.py                 # Pytest fixtures and hooks
-├── pytest.ini                  # Pytest configuration
-├── requirements.txt            # Dependencies
+│   ├── api/test_smoke.py   # API 冒烟测试
+│   ├── ui/test_smoke.py    # UI 冒烟测试（含参数化导航）
+│   └── integration/        # 集成测试
+├── conftest.py             # 全局 fixture
+├── pytest.ini              # Pytest 配置
+├── requirements.txt        # 依赖
 └── README.md
 ```
 
 ---
 
-## ⚙️ Setup Instructions
+## 快速开始
 
-### Install dependencies
 ```bash
+# 1. 安装依赖
 pip install -r requirements.txt
-playwright install
-```
+playwright install chromium
 
----
+# 2. 运行 API 测试（不需要浏览器）
+ENV=uat pytest tests/api/ -v
 
-## ▶️ Run Tests
+# 3. 运行 UI 测试（需要浏览器）
+ENV=uat pytest tests/ui/ -v
 
-### Run all tests (UI + API)
-```bash
-pytest
-```
+# 4. 运行冒烟测试
+pytest -m smoke -v
 
-### Run tests in parallel
-```bash
+# 5. 并行运行全部
 pytest -n auto
+
+# 6. 生成 Allure 报告
+pytest && allure serve allure-results
 ```
 
 ---
 
-## 🌍 Environment Configuration
+## BasePage 核心能力
 
-Tests run against the **QA environment by default**.
+| 类别 | 方法 |
+|------|------|
+| 导航等待 | `navigate`, `navigate_hash`, `wait_for_page_load`, `wait_for_element` |
+| 元素操作 | `click`, `fill`, `select_option`, `get_text`, `get_texts` |
+| 表格操作 | `get_table_row_count`, `get_table_cell`, `get_table_all_data`, `click_table_row`, `search_in_table` |
+| Element UI | `el_select`, `el_date_picker`, `el_dialog_confirm`, `el_tab_switch`, `el_pagination`, `el_upload`, `el_cascader` |
+| 断言辅助 | `assert_element_visible`, `assert_text_contains`, `assert_url_contains`, `assert_table_not_empty` |
+| 侧边栏 | `sidebar_click`, `get_all_sidebar_menus` |
 
-To switch environment:
+## BaseAPI 核心能力
+
+| 类别 | 方法 |
+|------|------|
+| HTTP | `get`, `post`, `put`, `delete`, `patch` |
+| 认证 | `set_token`, `set_cookies`, `set_header`, `clear_auth` |
+| 重试 | 内置 urllib3 Retry（5xx 自动重试 2次） |
+| 校验 | `assert_status`, `assert_ok`, `assert_json_contains`, `assert_json_list_not_empty` |
+| 取值 | `get_json_field(resp, "data", "list", "0", "name")` |
+
+---
+
+## 环境切换
+
 ```bash
-ENV=prod pytest
+ENV=uat pytest        # UAT 环境
+ENV=qa pytest         # QA 环境
 ```
 
-Environment values are managed centrally to keep tests flexible and clean.
+环境配置在 `config/config.py` 中统一管理。
 
 ---
 
-## 🧪 Example Tests
+## 系统模块覆盖
 
-### UI Test (Page Object based)
-```python
-def test_smoke(page):
-    home = HomePage(page)
-    home.open()
-    assert home.get_title() == "Example Domain"
-```
-
-### API Test (Framework-based)
-```python
-def test_get_users():
-    users_api = UsersAPI()
-    response = users_api.get_users()
-    assert response.status_code == 200
-```
-
-### API → UI Integration Test
-```python
-def test_user_data_via_api_and_ui(page):
-    users_api = UsersAPI()
-    user = users_api.get_users().json()[0]
-
-    home = HomePage(page)
-    home.open()
-    assert home.get_title() == "Example Domain"
-```
-
----
-
-## 📸 Failure Handling
-- Screenshots are automatically captured on UI test failures
-- Screenshots are stored in the `screenshots/` directory
-- Screenshots are also attached directly to Allure reports
-
----
-
-## 📊 Allure Reporting
-
-### Generate and view report locally
-```bash
-pytest
-allure serve allure-results
-```
-
-Allure provides:
-- Unified UI + API reporting
-- Test history and execution details
-- Failure screenshots and logs
-
-In CI, Allure results are stored as build artifacts.
-
----
-
-## 🔄 Continuous Integration (CI)
-
-This project uses **GitHub Actions** to:
-- Run tests on every push and pull request
-- Install dependencies and Playwright browsers
-- Execute tests headlessly
-- Generate and archive Allure results
-
-CI ensures fast feedback and consistent test execution.
-
----
-
-## 🎯 Purpose of This Framework
-
-This repository showcases:
-- Enterprise-level automation framework design
-- Hybrid UI + API testing strategy
-- API framework abstraction and reuse
-- Parallel execution and CI integration
-- Maintainability over complexity
-
-It is intended as a **portfolio-quality project** demonstrating real-world automation skills.
-
----
-
-## 👤 Author
-**Sumit Narang**  
-Senior QA / Automation Engineer
+| 模块 | Page Object | API Client |
+|------|------------|------------|
+| 首页 | ✅ HomePage | ✅ |
+| 侧边栏 | ✅ SidebarPage | — |
+| 事前申请 | ✅ SidebarPage.navigate | ✅ |
+| 费用报销 | ✅ SidebarPage.navigate | ✅ ECSApiClient |
+| 借款还款 | ✅ SidebarPage.navigate | ✅ |
+| 推广管理 | ✅ SidebarPage.navigate | ✅ |
+| 我的自助 | ✅ SidebarPage.navigate | ✅ |
+| 费用报表 | ✅ SidebarPage.navigate | ✅ ECSApiClient |
+| 业务规则配置 | ✅ SidebarPage.navigate | ✅ |

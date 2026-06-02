@@ -1,0 +1,58 @@
+# 费用报销模板测试数据
+# 用于数据驱动测试
+
+expense_types:
+  - code: "TRAVEL"
+    name: "差旅费"
+    categories:
+      - "交通费"
+      - "住宿费"
+      - "餐饮费"
+      - "市内交通"
+
+  - code: "OFFICE"
+    name: "办公费"
+    categories:
+      - "办公用品"
+      - "设备采购"
+      - "印刷费"
+
+  - code: "ENTERTAIN"
+    name: "招待费"
+    categories:
+      - "餐饮招待"
+      - "礼品赠送"
+
+  - code: "CONSULT"
+    name: "咨询服务费"
+    categories:
+      - "法律咨询"
+      - "IT咨询"
+      - "管理咨询"
+
+travel_apply:
+  default:
+    title: "差旅申请单"
+    destination: "北京"
+    start_date: "2024-03-20"
+    end_date: "2024-03-22"
+    reason: "客户拜访"
+    travelers: 1
+    estimated_amount: 5000.00
+
+travel_reimburse:
+  default:
+    title: "差旅报销单"
+    expense_items:
+      - type: "交通费"
+        date: "2024-03-20"
+        amount: 1500.00
+        description: "往返机票"
+      - type: "住宿费"
+        date: "2024-03-20"
+        amount: 800.00
+        description: "酒店住宿"
+      - type: "餐饮费"
+        date: "2024-03-21"
+        amount: 200.00
+        description: "商务宴请"

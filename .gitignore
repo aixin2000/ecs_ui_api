@@ -48,5 +48,8 @@ logs/
 *.swo
 .DS_Store
 
+# WorkBuddy
+.workbuddy/
+
 # OS
 Thumbs.db

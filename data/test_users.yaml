@@ -1,0 +1,55 @@
+# 测试账号配置
+# 不同角色用于不同权限场景的测试
+
+users:
+  test_employee:
+    employee_no: "229876"
+    password: "229876"
+    belong_type: "ECS_LOGIN_USERS"
+    callback_type: "ECS"
+    role: "测试员工"
+    description: "当前可用测试账号"
+
+  admin:
+    employee_no: "admin"
+    password: "admin123"
+    belong_type: "ECS_LOGIN_USERS"
+    callback_type: "ECS"
+    role: "管理员"
+    permissions:
+      - "approve"
+      - "reject"
+      - "config"
+      - "report"
+      - "export"
+
+  finance:
+    employee_no: "finance"
+    password: "finance123"
+    belong_type: "ECS_LOGIN_USERS"
+    callback_type: "ECS"
+    role: "财务"
+    permissions:
+      - "approve"
+      - "report"
+      - "export"
+
+  normal:
+    employee_no: "user"
+    password: "user123"
+    belong_type: "ECS_LOGIN_USERS"
+    callback_type: "ECS"
+    role: "普通用户"
+    permissions:
+      - "apply"
+      - "reimburse"
+      - "query"
+
+  read_only:
+    employee_no: "viewer"
+    password: "viewer123"
+    belong_type: "ECS_LOGIN_USERS"
+    callback_type: "ECS"
+    role: "只读用户"
+    permissions:
+      - "query"

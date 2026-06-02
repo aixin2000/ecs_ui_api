@@ -1,0 +1,54 @@
+# 预期值/断言数据
+# 用于测试用例中与动态页面内容做比对
+
+page_titles:
+  home: "首页"
+  pre_approval: "事前申请"
+  expense_reimburse: "费用报销"
+  loan_repay: "借款还款"
+  promotion: "推广管理"
+  self_service: "我的自助"
+  report: "费用报表"
+  rule_config: "业务规则配置"
+
+home_page:
+  sidebar_menus:
+    - "事前申请"
+    - "费用报销"
+    - "借款还款"
+    - "推广管理"
+    - "我的自助"
+    - "费用报表"
+    - "业务规则配置"
+
+  tabs:
+    - "待办"
+    - "已办"
+    - "我的申请"
+    - "转发给我的"
+    - "草稿箱"
+
+  table_columns:
+    - "序号"
+    - "流程名称"
+    - "流程编号"
+    - "金额"
+    - "申请人"
+    - "申请日期"
+
+api:
+  status:
+    ok: 200
+    created: 201
+    no_content: 204
+    bad_request: 400
+    unauthorized: 401
+    forbidden: 403
+    not_found: 404
+    server_error: 500
+
+  response_time:
+    fast: 1000   # ms
+    normal: 3000
+    slow: 5000
+    max: 10000
