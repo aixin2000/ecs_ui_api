@@ -190,6 +190,20 @@ def ecs_cost(auth_client):
 
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+# DB Fixture
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+@pytest.fixture(scope="function")
+def db():
+    """
+    DB 查询助手 fixture
+    用于查询审批人工号、流程实例 ID 等
+    """
+    from utils.db_helper import DBHelper
+    return DBHelper()
+
+
+# ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 # Test Data Fixture
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
