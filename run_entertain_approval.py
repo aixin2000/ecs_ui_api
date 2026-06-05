@@ -53,11 +53,6 @@ MAX_APPROVAL_ROUNDS = 20
 RETRY_INTERVAL_SEC = 2
 RETRY_MAX_ATTEMPTS = 8
 
-# ── 管理后台（用于重置密码）──
-ADMIN_BASE_URL = "https://uat-admin-drp.mg-pen.com"
-ADMIN_TOKEN = "ac9b944ce6334b11afebaa43badde417"
-ADMIN_COOKIES = {"x-token": ADMIN_TOKEN, "x-pass-pid": "0", "x-csp-uid": "s0000"}
-
 # ── 审批人密码 ──
 APPROVER_PASSWORDS = {
     "李威友": "215107",
@@ -103,10 +98,13 @@ def print_fail(msg: str):
 class EntertainApprovalRunner:
     """业务招待申请 + 逐节点审批 流程执行器"""
 
-    def __init__(self):
-        env = Config.get()
-        self.api_base = env.api_base
-        self.sgw_salt = Config.SGW_SALT
+    def __init__(self, api_base=None, sgw_salt=None, admin_base_url=None, admin_token=None):
+        self.api_base = api_base or Config.get().api_base
+        self.sgw_salt = sgw_salt or Config.SGW_SALT
+
+        # admin 配置
+        self.admin_base_url = admin_base_url or "https://uat-admin-drp.mg-pen.com"
+        self.admin_token = admin_token  # 不硬编码，留 None 让后续操作报明确错误
 
         self.auth = ECSAuth(base_url=self.api_base, sgw_salt=self.sgw_salt)
         self.client = ECSCostClient(base_url=self.api_base, sgw_salt=self.sgw_salt)
@@ -115,6 +113,50 @@ class EntertainApprovalRunner:
         self.bill_no: str | None = None
         self.proc_ins_id: str | None = None
         self.approval_log: list[dict] = []
+
+        # 动态登录 admin 获取 token（替代硬编码，防过期）
+        fresh_token = self._admin_refresh_token("s0000", "@Smg123456")
+        if fresh_token:
+            self.admin_token = fresh_token
+
+    # ── Admin 登录 ────────────────────────────────────────
+
+    def _admin_refresh_token(self, employee_no: str = "s0000", password: str = "@Smg123456") -> str | None:
+        """登录管理后台，获取 x-token。优先于硬编码 token，解决 token 过期问题。"""
+        endpoint = "/mg/drp-user-api/userAccount/login"
+        url = f"{self.admin_base_url}{endpoint}"
+        body = {
+            "employeeNo": employee_no,
+            "password": password,
+            "belongType": "DRP_ADMIN_LOGIN_USERS",
+        }
+
+        ts = int(time.time() * 1000)
+        body_str = json.dumps(body, separators=(",", ":"), ensure_ascii=False)
+        step1 = hashlib.md5(f"{endpoint}{body_str}{self.sgw_salt}".encode()).hexdigest()
+        sign = hashlib.md5(f"{step1}{ts}".encode()).hexdigest()
+
+        headers = {
+            "Content-Type": "application/json;charset=UTF-8",
+            "Accept": "application/json",
+            "X-SIGN": sign,
+            "X-TIMESTAMP": str(ts),
+            "X-TOKEN": "",
+        }
+        try:
+            resp = raw_requests.post(
+                url, data=body_str.encode("utf-8"), headers=headers, timeout=15,
+            )
+            data = resp.json()
+            if data.get("code") in (200, 600):
+                token = resp.cookies.get("x-token") or data.get("data", {}).get("token", "")
+                print(f"  🔑 Admin 登录成功: {employee_no} (x-rid: {resp.headers.get('x-rid', 'N/A')})")
+                return token
+            print(f"  ⚠️ Admin 登录失败: {json.dumps(data, ensure_ascii=False)}")
+            return None
+        except Exception as e:
+            print(f"  ⚠️ Admin 登录异常: {type(e).__name__}: {e}")
+            return None
 
     # ── Step 1: 提交业务招待申请 ─────────────────────────
 
@@ -219,20 +261,21 @@ class EntertainApprovalRunner:
 
     def _reset_password(self, employee_no: str) -> bool:
         endpoint = "/mg/drp-admin-api/userAccount/regainPassWord"
-        url = f"{ADMIN_BASE_URL}{endpoint}"
+        url = f"{self.admin_base_url}{endpoint}"
         body = {"employeeNo": employee_no}
+        body_str = json.dumps(body, separators=(",", ":"))
         sign = self._compute_admin_sign(endpoint, body)
         headers = {
             "Content-Type": "application/json;charset=UTF-8",
             "Accept": "application/json",
-            "X-TOKEN": ADMIN_TOKEN,
+            "X-TOKEN": self.admin_token,
             **sign,
         }
 
         try:
             resp = raw_requests.put(
-                url, json=body, headers=headers,
-                cookies=ADMIN_COOKIES, timeout=15,
+                url, data=body_str.encode("utf-8"), headers=headers,
+                cookies={"x-token": self.admin_token, "x-pass-pid": "0", "x-csp-uid": "s0000"}, timeout=15,
             )
             data = resp.json()
             if resp.status_code == 200 and data.get("code") in (200, 600):

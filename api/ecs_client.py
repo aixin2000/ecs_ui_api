@@ -191,7 +191,9 @@ class ECSCostClient(BaseAPI):
                 "/mg/workflow-api/task/getFlowIdentityLinks",
                 json=body,
             )
-            return resp.json()
+            data = resp.json()
+            data["_x_rid"] = resp.headers.get("x-rid", resp.headers.get("X-RID", "N/A"))
+            return data
 
     # ── 审批操作 ──
 
@@ -236,7 +238,9 @@ class ECSCostClient(BaseAPI):
                 "/mg/ecs-api/workflow/operation/agree",
                 json=body,
             )
-            return resp.json()
+            data = resp.json()
+            data["_x_rid"] = resp.headers.get("x-rid", resp.headers.get("X-RID", "N/A"))
+            return data
 
     def query_todo_page_list(
         self,
@@ -532,7 +536,9 @@ class ECSCostClient(BaseAPI):
                 "/mg/ecs-api/travelReimburseOrder/nonBusinessTravel/financialInspection",
                 json=body,
             )
-            return resp.json()
+            data = resp.json()
+            data["_x_rid"] = resp.headers.get("x-rid", resp.headers.get("X-RID", "N/A"))
+            return data
 
     def query_my_apply_page_list(
         self,
