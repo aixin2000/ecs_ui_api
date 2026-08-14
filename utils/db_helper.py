@@ -226,3 +226,32 @@ class DBHelper:
             row = cur.fetchone()
             cur.close()
             return row or None
+
+    def staff_has_dept(self, staff_code: str) -> bool:
+        """检查员工是否有部门（dept_stru_id / dept_org_code / dept_org_name 任一非空即为有部门）"""
+        with self._conn(self._db_user) as conn:
+            cur = conn.cursor()
+            cur.execute(
+                "SELECT dept_stru_id, dept_org_code, dept_org_name "
+                "FROM md_staff WHERE staff_code = %s AND deleted = 0 LIMIT 1",
+                (staff_code,),
+            )
+            row = cur.fetchone()
+            cur.close()
+            if not row:
+                return False
+            # 任一部门字段非空即认为有部门
+            return any(v for v in row)
+
+    def get_staff_dept_summary(self, staff_code: str) -> Optional[dict]:
+        """查询员工部门摘要信息，便于诊断日志"""
+        with self._conn(self._db_user) as conn:
+            cur = conn.cursor(pymysql.cursors.DictCursor)
+            cur.execute(
+                "SELECT staff_code, staff_name, dept_stru_id, dept_org_code, dept_org_name "
+                "FROM md_staff WHERE staff_code = %s AND deleted = 0 LIMIT 1",
+                (staff_code,),
+            )
+            row = cur.fetchone()
+            cur.close()
+            return row or None

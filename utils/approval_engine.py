@@ -519,7 +519,8 @@ class ApprovalEngine:
             return False
 
         is_finance = _is_financial_inspection(link)
-        node_label = "财务稽核" if is_finance else "普通审批"
+        node_name = link.get("taskName") or link.get("nodeName") or link.get("activityName") or link.get("auditorType") or ""
+        node_label = "财务稽核" if is_finance else (node_name or "普通审批")
 
         staff_code = self.db.get_staff_code_by_name(auditor_name)
         if not staff_code:
@@ -527,6 +528,16 @@ class ApprovalEngine:
             return self._transfer_and_approve(
                 link, self._last_api_error
             )
+
+        # ── 预检：员工无部门 → 转办给 229876 ──
+        if not self.db.staff_has_dept(staff_code):
+            dept_info = self.db.get_staff_dept_summary(staff_code) or {}
+            dept_name = dept_info.get("dept_org_name") or ""
+            self._last_api_error = (
+                f"{auditor_name}({staff_code}) 无部门（dept_org_name={dept_name!r}）"
+            )
+            print(f"  ⚠️ {self._last_api_error} → 转办给 {TRANSFER_TARGET['userName']}")
+            return self._transfer_and_approve(link, self._last_api_error)
 
         print(f"  → {auditor_name}({staff_code}) [{node_label}]")
 
@@ -593,6 +604,12 @@ class ApprovalEngine:
                     continue
                 # 重试3次仍失败 → 转办
                 self._last_api_error = f"{auditor_name}({staff_code}) {node_label} {api_detail}（重试3次）"
+                return self._transfer_and_approve(link, self._last_api_error)
+
+            # 任务不存在（candidate 失效/无部门/无 assignee） → 直接转办给 229876
+            if resp.get("code") == 4001513 or "任务不存在" in msg:
+                self._last_api_error = f"{auditor_name}({staff_code}) {node_label} → {api_detail}（任务不存在，转办）"
+                print(f"  ⚠️ {self._last_api_error}")
                 return self._transfer_and_approve(link, self._last_api_error)
 
             # 其他错误：直接返回失败，附带原因
